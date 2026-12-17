@@ -1,0 +1,61 @@
+name: Bug report
+description: Something in JADMan does not work as documented
+labels: ["bug"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: JADMan version / commit
+      placeholder: "e.g. main @ 1776d48, or v0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: OS and version
+      placeholder: "e.g. Arch Linux, Windows 11, macOS 15"
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - jadm-daemon
+        - jadm-tui
+        - Browser extension
+        - Lua plugin
+        - Packaging / install
+        - Docs
+    validations:
+      required: true
+  - type: dropdown
+    id: download-type
+    attributes:
+      label: Download type involved (if any)
+      options:
+        - Direct file (aria2c)
+        - Video/audio site (yt-dlp)
+        - Torrent / magnet
+        - Stream capture (browser)
+        - Scheduled / trigger
+        - Not download-related
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Exact steps, including the URL type (redact private URLs/tokens).
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Daemon/TUI output. Redact cookies, tokens, and private URLs.
+      render: shell

@@ -9,6 +9,24 @@ background daemon.
 
 No Electron. No GUI framework. No mouse required.
 
+> **Status: in development — no release yet.** Phase 1 hardening is merged;
+> Phase 2 (CLI parity, plugin boundaries) is held pending a document audit
+> (see [`docs/phase2_backlog.md`](docs/phase2_backlog.md)). Build from source
+> below; a tag-triggered release workflow
+> ([`.github/workflows/build-release.yml`](.github/workflows/build-release.yml))
+> already packages Linux/macOS/Windows binaries, .deb packages, and browser
+> extensions for the first `v*` tag.
+
+## Screenshots
+
+<!-- TODO(rubait): replace this placeholder with real captures:
+     1. TUI main view with an active segmented download (asciinema or GIF)
+     2. TUI detail/preview panel
+     3. Browser extension download badge on a video page
+     Put files in screenshots/ and embed them here. -->
+*Screenshots wanted — see the placeholder comment in this section. The
+`screenshots/` directory is reserved for real captures; no mockups.*
+
 ---
 
 ## Why JADMan?
@@ -224,7 +242,7 @@ install_ca = false      # Automatically register local CA in system & NSS stores
 
 ## License
 
-JADMan is licensed under the **GNU General Public License v3.0 (GPL-3.0)**.
+JADMan is licensed under the **MIT License**.
 
 See [`LICENSE`](LICENSE) for the full license text.
 
