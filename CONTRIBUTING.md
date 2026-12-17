@@ -2,6 +2,23 @@
 
 First off, thank you for considering contributing to JADMan! It's people like you that make JADMan such a great tool.
 
+## Development Setup
+
+- Rust **1.90.0** (pinned in `rust-toolchain.toml`, with `rustfmt` + `clippy`;
+  `rustup` will pick it up automatically).
+- Runtime helpers the daemon shells out to: `aria2c` and `yt-dlp`
+  (see `docs/OPTIONAL_DEPENDENCIES.md` for the full list).
+- Build: `cargo build --release` → `target/release/jadm-daemon` +
+  `target/release/jadm-tui`.
+
+Checks CI runs (`.github/workflows/ci.yml`) — run them before pushing:
+
+```bash
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+```
+
 ## How Can I Contribute?
 
 ### Reporting Bugs
@@ -32,4 +49,4 @@ This section guides you through submitting an enhancement suggestion for JADMan,
 All Rust code is formatted with `rustfmt`. You can run `cargo fmt` to format your code.
 
 ## License
-By contributing to JADMan, you agree that your contributions will be licensed under its GPL-3.0 License.
+By contributing to JADMan, you agree that your contributions will be licensed under its MIT License.
