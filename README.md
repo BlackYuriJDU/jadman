@@ -76,6 +76,7 @@ A multi-layered capture system connecting via **Native Messaging** (`com.jadm.ja
 
 ### Lua Plugin Ecosystem (`plugins/`)
 - **Real-Debrid resolver** (`realdebrid.lua`): Automatically unrestrict torrents and magnets into high-speed direct HTTP streams
+- **AllDebrid resolver** (`alldebrid.lua`): Unlocks magnets (and hoster links you list) into direct HTTP downloads; API key from `ALLDEBRID_API_KEY`
 - **Wayback Machine 404 recovery** (`wayback.lua`): Automatically queries the Internet Archive when downloads return HTTP 404
 - **Telegram bot** (`telegram.lua`): Remote status polling and completion alerts
 - **Desktop notifications** (`notify.lua`): Native desktop notifications via `notify-rust`
@@ -260,7 +261,7 @@ See [`LICENSE`](LICENSE) for the full license text.
 - [x] Mock qBittorrent WebAPI on port 6246 (Sonarr, Radarr, Prowlarr)
 - [x] Seekable HTTP media streaming (`/stream/:id`)
 - [x] CookieJar AES decryption integration
-- [x] Lua plugin engine (Real-Debrid, Wayback Machine, Telegram alerts, desktop notifications)
+- [x] Lua plugin engine (Real-Debrid, AllDebrid, Wayback Machine, Telegram alerts, desktop notifications)
 - [x] Local SOCKS5 proxy (port 6247) & dynamic TLS MITM proxy
 - [x] Frida Widevine L3 decryption key extractor
 - [ ] Scheduler engine evaluation loop
