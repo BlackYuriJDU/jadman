@@ -60,6 +60,12 @@ pub fn open_target(dl: &Download, kind: OpenKind) -> Result<PathBuf, OpenSkip> {
 }
 
 /// The platform's "open with default application" command for `path`.
+///
+/// The path is always passed as one argument and no shell is involved, so
+/// spaces and characters such as `&` or `^` in a file name need no quoting.
+/// On Windows that is why this uses `explorer <path>` (default app for a
+/// file, Explorer for a folder) instead of `cmd /C start "" <path>`, where
+/// `cmd` would re-parse the name.
 fn opener(path: &Path) -> Command {
     #[cfg(target_os = "windows")]
     let mut cmd = Command::new("explorer");
