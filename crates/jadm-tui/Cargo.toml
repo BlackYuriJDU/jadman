@@ -18,6 +18,9 @@ arboard = { workspace = true }
 libc = { workspace = true }
 directories = { workspace = true }
 
+[dev-dependencies]
+tempfile = { workspace = true }
+
 [package.metadata.deb]
 name = "jadm-tui"
 maintainer = "snowfox-rubait <266122632+snowfox-rubait@users.noreply.github.com>"
