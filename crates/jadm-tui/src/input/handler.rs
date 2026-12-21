@@ -1,5 +1,6 @@
 use crate::app::{App, InputMode, Panel};
 use crate::client::rpc::RpcClient;
+use crate::input::open::{OpenKind, open_target, spawn_open};
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use jadm_common::protocol::Request;
 
@@ -101,6 +102,24 @@ async fn handle_normal_mode(key: KeyEvent, app: &mut App, rpc: &RpcClient) {
                 } else {
                     app.status_message = Some(format!("Stream link: {}", stream_url));
                 }
+            }
+        }
+
+        // 'o' = open completed file, 'O' = open its containing folder
+        KeyCode::Char('o') | KeyCode::Char('O') => {
+            let kind = if key.code == KeyCode::Char('o') {
+                OpenKind::File
+            } else {
+                OpenKind::Folder
+            };
+            if let Some(dl) = app.selected_download() {
+                app.status_message = Some(match open_target(&dl.download, kind) {
+                    Ok(path) => match spawn_open(&path) {
+                        Ok(()) => format!("Opening {}", path.display()),
+                        Err(e) => format!("Could not open {}: {}", path.display(), e),
+                    },
+                    Err(skip) => skip.hint().to_string(),
+                });
             }
         }
 

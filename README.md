@@ -204,6 +204,8 @@ To allow browser extensions to send downloads to JADMan, register the manifest:
 | `s` | Stop selected download |
 | `d` | Remove download from queue list |
 | `D` | Remove download and permanently delete file from disk |
+| `o` | Open the selected completed download with the default application |
+| `O` | Open the folder that contains the selected completed download |
 | `v / V` | Copy seekable stream URL (`http://127.0.0.1:6246/stream/:id`) to clipboard for VLC/mpv |
 | `c / C` | Open Cookie Master password modal to decrypt stored cookies |
 | `?` | Toggle help overlay |
@@ -211,7 +213,6 @@ To allow browser extensions to send downloads to JADMan, register the manifest:
 
 ### Planned Keybindings (In Active Development)
 - `A` — Batch add multiple URLs
-- `o / O` — Open completed file / containing folder in file manager
 - `t` — Interactive schedule / condition trigger editor
 - `/` — Live fuzzy search / filter
 - `m*` — Column sorting submenu (`mn` by name, `ms` by size, `md` by date, etc.)

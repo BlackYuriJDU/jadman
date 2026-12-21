@@ -13,7 +13,7 @@ work, not claims. Held Phase 2 items are tracked in `phase2_backlog.md`.
 
 - Scheduler UI and time-based speed-limit schedules (one-shot `schedule_at`
   evaluation is implemented).
-- TUI: batch add (`A`), open file/folder (`o/O`), live search (`/`),
+- TUI: batch add (`A`), live search (`/`),
   sort submenu (`m*`), multi-select, config editor, Kitty/Chafa
   image/video previews.
 - Browser-native download resume with Range requests.
