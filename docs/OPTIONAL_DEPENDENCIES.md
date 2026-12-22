@@ -129,8 +129,11 @@ services:
 
 ## 4. Premium Debrid Services
 *   **Purpose**: Caches torrent downloads to premium gigabit servers and generates high-speed, direct HTTP download links. Essential for downloading torrents anonymously at maximum connection limits without seeding or VPNs.
-*   **Supported Providers**: Real-Debrid (AllDebrid/Premiumize plugins are planned, not implemented).
-*   **Setup**: Generate an API token from your Debrid account settings and add it to `plugins/debrid/realdebrid.lua` inside JADMan's plugin directory.
+*   **Supported Providers**: Real-Debrid (`realdebrid.lua`) and AllDebrid (`alldebrid.lua`). A Premiumize plugin is planned, not implemented.
+*   **Setup**:
+    *   **Real-Debrid**: generate an API token from your account settings and add it to `plugins/debrid/realdebrid.lua` inside JADMan's plugin directory.
+    *   **AllDebrid**: create an API key at alldebrid.com (Account > API keys) and either export it as `ALLDEBRID_API_KEY` in the daemon's environment or set `API_KEY` in `plugins/debrid/alldebrid.lua`. The key is sent only in the `Authorization` header and is never printed. By default the plugin only takes magnet links (upload, wait until AllDebrid reports it ready, then unlock the first file). To have it unlock hoster links too, list their domains in the plugin's `HOSTS` table, e.g. `{ "1fichier.com" }`. A missing or rejected key prints an error with AllDebrid's code (such as `AUTH_BAD_APIKEY`) and the download falls through to the next resolver.
+*   **Order**: resolvers are tried in load order; one that returns nothing (for example, no key configured) passes the link to the next one, so both plugins can be installed side by side.
 
 ---
 
