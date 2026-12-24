@@ -81,6 +81,8 @@ A multi-layered capture system connecting via **Native Messaging** (`com.jadm.ja
 - **Telegram bot** (`telegram.lua`): Remote status polling and completion alerts
 - **Desktop notifications** (`notify.lua`): Native desktop notifications via `notify-rust`
 
+Plugins in each folder (`plugins/debrid`, `plugins/hooks`, `plugins/recovery`) load in sorted file-name order. Debrid resolvers are tried in that order and the first one whose `can_handle` returns true handles the link, so with both Real-Debrid and AllDebrid keyed, `alldebrid.lua` is tried before `realdebrid.lua`. To choose which one wins, rename the files (for example `10-realdebrid.lua` and `20-alldebrid.lua`) or remove the one you don't want.
+
 ### TUI (Terminal UI)
 Built with `ratatui` and `crossterm`. Three-panel layout: categories, download list, detail/preview.
 
