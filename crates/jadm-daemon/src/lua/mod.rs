@@ -2,7 +2,7 @@ use crate::queue::manager::{AddDownloadParams, QueueManager};
 use anyhow::Result;
 use jadm_common::types::{Download, DownloadStatus};
 use mlua::prelude::*;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Weak};
 use tokio::sync::{mpsc, oneshot};
 
@@ -406,6 +406,23 @@ fn init_bindings(lua: &Lua, qm_cell: Arc<tokio::sync::OnceCell<Weak<QueueManager
     Ok(())
 }
 
+/// The `.lua` files of one plugin folder, sorted by file name.
+///
+/// Plugins load in this order, and debrid resolvers are tried in the order they
+/// register (the first whose `can_handle` returns true wins), so the order must
+/// not depend on the filesystem's directory order (#12).
+fn plugin_files(dir: &Path) -> Result<Vec<PathBuf>> {
+    let mut files = Vec::new();
+    for entry in std::fs::read_dir(dir)? {
+        let path = entry?.path();
+        if path.extension().is_some_and(|ext| ext == "lua") {
+            files.push(path);
+        }
+    }
+    files.sort_by(|a, b| a.file_name().cmp(&b.file_name()));
+    Ok(files)
+}
+
 fn load_plugins(lua: &Lua, plugins_dir: &Path) -> Result<()> {
     let subdirs = ["debrid", "hooks", "recovery"];
     for subdir in &subdirs {
@@ -413,21 +430,130 @@ fn load_plugins(lua: &Lua, plugins_dir: &Path) -> Result<()> {
         if !dir.exists() {
             std::fs::create_dir_all(&dir)?;
         }
-        for entry in std::fs::read_dir(dir)? {
-            let entry = entry?;
-            let path = entry.path();
-            if path.extension().is_some_and(|ext| ext == "lua") {
-                let content = std::fs::read_to_string(&path)?;
-                let name = path.file_name().unwrap().to_string_lossy();
-                lua.load(&content)
-                    .set_name(name.as_ref())
-                    .exec()
-                    .map_err(|e| {
-                        anyhow::anyhow!("Failed to load plugin: {}/{}: {}", subdir, name, e)
-                    })?;
-                println!("[JADMan Lua] Loaded plugin: {}/{}", subdir, name);
-            }
+        for path in plugin_files(&dir)? {
+            let content = std::fs::read_to_string(&path)?;
+            let name = path.file_name().unwrap().to_string_lossy();
+            lua.load(&content)
+                .set_name(name.as_ref())
+                .exec()
+                .map_err(|e| {
+                    anyhow::anyhow!("Failed to load plugin: {}/{}: {}", subdir, name, e)
+                })?;
+            println!("[JADMan Lua] Loaded plugin: {}/{}", subdir, name);
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A fresh, empty folder under the system temp dir, removed on drop.
+    struct TempDir(PathBuf);
+
+    impl TempDir {
+        fn new(tag: &str) -> Self {
+            let nanos = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos();
+            let dir = std::env::temp_dir().join(format!(
+                "jadm-plugin-order-{tag}-{}-{nanos}",
+                std::process::id()
+            ));
+            std::fs::create_dir_all(&dir).unwrap();
+            TempDir(dir)
+        }
+    }
+
+    impl Drop for TempDir {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    fn names(files: &[PathBuf]) -> Vec<String> {
+        files
+            .iter()
+            .map(|p| p.file_name().unwrap().to_string_lossy().into_owned())
+            .collect()
+    }
+
+    #[test]
+    fn plugin_files_are_sorted_and_only_lua() {
+        let dir = TempDir::new("files");
+        for name in [
+            "zeta.lua",
+            "10-b.lua",
+            "notes.txt",
+            "alpha.lua",
+            "02-a.lua",
+            "lua",
+        ] {
+            std::fs::write(dir.0.join(name), "-- dummy").unwrap();
+        }
+        let files = plugin_files(&dir.0).unwrap();
+        assert_eq!(
+            names(&files),
+            ["02-a.lua", "10-b.lua", "alpha.lua", "zeta.lua"]
+        );
+    }
+
+    #[test]
+    fn debrid_resolvers_register_in_file_name_order_and_the_first_match_wins() {
+        let root = TempDir::new("load");
+        let debrid = root.0.join("debrid");
+        std::fs::create_dir_all(&debrid).unwrap();
+        // Written in reverse order, so directory order is unlikely to match by chance.
+        for name in ["zz-second.lua", "aa-first.lua"] {
+            let id = name.trim_end_matches(".lua");
+            std::fs::write(
+                debrid.join(name),
+                format!(
+                    "jadm.register_debrid({{ name = '{id}', \
+                     can_handle = function(url) return true end }})"
+                ),
+            )
+            .unwrap();
+        }
+        let lua = Lua::new();
+        lua.load(
+            r#"
+            jadm = { _debrid_resolvers = {} }
+            jadm.register_debrid = function(r) table.insert(jadm._debrid_resolvers, r) end
+            jadm.register_hook = function() end
+            jadm.register_recovery = function() end
+            "#,
+        )
+        .exec()
+        .unwrap();
+
+        load_plugins(&lua, &root.0).unwrap();
+
+        let order: Vec<String> = lua
+            .load(
+                r#"
+                local names = {}
+                for _, r in ipairs(jadm._debrid_resolvers) do names[#names + 1] = r.name end
+                return names
+                "#,
+            )
+            .eval()
+            .unwrap();
+        assert_eq!(order, ["aa-first", "zz-second"]);
+        let winner: String = lua
+            .load(
+                r#"
+                for _, r in ipairs(jadm._debrid_resolvers) do
+                    if r.can_handle("magnet:?xt=urn:btih:dummy") then return r.name end
+                end
+                "#,
+            )
+            .eval()
+            .unwrap();
+        assert_eq!(winner, "aa-first");
+        // load_plugins also creates the missing hooks/recovery folders.
+        assert!(root.0.join("hooks").is_dir() && root.0.join("recovery").is_dir());
+    }
 }
