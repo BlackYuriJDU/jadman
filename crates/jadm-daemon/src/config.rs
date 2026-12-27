@@ -230,13 +230,14 @@ mod tests {
         }
     }
 
-    /// Pins today's behaviour, which differs from Config::default(): with no
-    /// `[hooks]` table at all, serde falls back to the derived
-    /// `HooksConfig::default()`, whose `on_float_toggle` is "" instead of the
-    /// documented hyprctl command. Reported on #16 rather than changed here;
-    /// if the owner decides to change it, this test is meant to be updated.
+    /// KNOWN BUG, characterized here, not endorsed (#16): with no `[hooks]`
+    /// table at all, serde falls back to the derived `HooksConfig::default()`,
+    /// so `on_float_toggle` is "" instead of the documented hyprctl command
+    /// that `Config::default()` and an empty `[hooks]` table give. A config
+    /// that sets only top-level keys silently loses the HUD hook. Fixing the
+    /// default is a separate decision; when it is fixed, update this test.
     #[test]
-    fn missing_hooks_table_currently_leaves_on_float_toggle_empty() {
+    fn known_bug_missing_hooks_table_leaves_on_float_toggle_empty() {
         let c = parse("max_concurrent_downloads = 3\n");
         assert_eq!(c.hooks.on_float_toggle, "");
         assert_eq!(c.max_concurrent_downloads, 3);
